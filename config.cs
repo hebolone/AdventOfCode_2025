@@ -2,8 +2,8 @@ global using AdventOfCode.Builder;
 global using AdventOfCode.Days;
 global using AdventOfCode.Tools;
 
-global using AdventOfCode_2025;
-global using AdventOfCode_2025.Days;
+global using AdventOfCode_2026;
+global using AdventOfCode_2026.Days;
 
 global using System.Text;
 global using System.Text.RegularExpressions;
