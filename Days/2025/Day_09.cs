@@ -46,12 +46,13 @@ internal partial class Day09 : Day {
         //  Get all possible rectangles
         var rectangles = CreateRectanglesTable();
 
-        foreach(var (r1, r2) in rectangles) {
-            ulong area = ((ulong) (Math.Abs(r2.X - r1.X) + 1)) * ((ulong) (Math.Abs(r2.Y - r1.Y) + 1));
-            areas.Add(area);
-        }
+        // foreach(var (r1, r2) in rectangles) {
+        //     ulong area = ((ulong) (Math.Abs(r2.X - r1.X) + 1)) * ((ulong) (Math.Abs(r2.Y - r1.Y) + 1));
+        //     areas.Add(area);
+        // }
 
-        return areas.Max();
+        //return areas.Max();
+        return 1;
     } 
 
     private List<(Coordinate r1, Coordinate r2)> CreateRectanglesTable() {
