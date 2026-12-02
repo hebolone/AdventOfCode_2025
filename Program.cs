@@ -7,7 +7,7 @@ var daysBuilder = new DaysBuilder(basePath: inputDir);
 daysBuilder
     //.AddDay(1, new Day01())
     .AddDay(2, new Day02())
-    .SetTests()
+    //.SetTests()
     //.Solve();
-    .Solve(solveType: TSolveType.BASIC);
-    //.Solve(solveType: TSolveType.ADVANCED);
+    //.Solve(solveType: TSolveType.BASIC);
+    .Solve(solveType: TSolveType.ADVANCED);

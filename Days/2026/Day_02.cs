@@ -3,15 +3,25 @@ namespace AdventOfCode_2026.Days;
 internal class Day02 : Day {
 
     public override object Basic() {
+        int result = 0;
+        
         foreach (var line in _Input) {
-            int result = Work("roygbv", line);
+            result = Work("roygbv", line);
             Console.WriteLine($"Result: {result}");
         }
-        return 0;
+        
+        return result;
     }
 
     public override object Advanced() {
-        return 0;
+        int result = 0;
+        
+        foreach (var line in _Input) {
+            result = Work("roygbv", line);
+            Console.WriteLine($"Result: {result}");
+        }
+
+        return result;
     }
 
     #region Private
