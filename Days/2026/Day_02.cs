@@ -31,14 +31,13 @@ internal class Day02 : Day {
 
    	static int CalculateMovement(string input, int currentPosition, char searched) {
 		int foundChar = input.IndexOf(searched);
-		Console.WriteLine($"Position of {searched}: {foundChar}");
 
 		if(foundChar == -1) {
 			throw new Exception("Not found");
 		}
 		
 		int relativeValue = foundChar - currentPosition;
-		return relativeValue  < 0 ? input.Length + relativeValue : relativeValue;
+		return relativeValue <= 0 ? input.Length + relativeValue : relativeValue;
 	}
 
     #endregion
