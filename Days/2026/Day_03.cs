@@ -16,12 +16,6 @@ internal class Day03 : Day {
 
     #region Private
 
-    private record TCell(int X, int Y, char Value) {
-        public int X = X;
-        public int Y = Y;
-        public char Value = Value;
-    }
-
     private Board<char>? _Board = null;
     private const char ANGLE = '#'; 
 
@@ -68,10 +62,7 @@ internal class Day03 : Day {
                     if(angle3 == ANGLE && angle4 == ANGLE) {
                         retValue++;
                     }
-
                 }
-
-
             }
         }
 
@@ -85,6 +76,7 @@ internal class Day03 : Day {
             for(int y = 0; y < _Board?.Y; y++) {
                 if(_Board?[x, y] == ANGLE) {
                     //  Start to search for the next angle
+                    //retValue += SearchForSquareAdvanced(new Coordinate(x, y));
                     retValue += SearchForSquareAdvanced(new Coordinate(x, y));
                 }
             }
@@ -93,25 +85,38 @@ internal class Day03 : Day {
         return retValue;
     }
 
-        private int SearchForSquareAdvanced(Coordinate current) {
+    private int SearchForSquareAdvanced(Coordinate current) {
         int retValue = 0;
 
-        for(int x = 1; current.X + x < _Board?.X; x++) {
-            if(_Board?[current.X + x, current.Y] == ANGLE) {
-                //  Start to search for the next angle
-                //  Check if this is a square
-                var squareSize = x;
-                if(current.Y + squareSize < _Board?.Y) {
-                    char angle3 = _Board![current.X, current.Y + squareSize];
-                    char angle4 = _Board![current.X + x, current.Y + squareSize];
+        //  Define area to search into
+        //  Definition of a square's vertices
+        //  
+        //  1---2
+        //  |   |
+        //  3---4
 
-                    if(angle3 == ANGLE && angle4 == ANGLE) {
-                        retValue++;
+        for(int x = current.X + 1; x < _Board?.X; x++) {
+            for(int y = 0; y <= current.Y; y++) {
+                if(_Board?[x, y] == ANGLE) {
+                    //  This is a possible angle, check if this is a square
+                    var deltaX = x - current.X;
+                    var deltaY = current.Y - y;
+                    
+                    //  Calculate vertice 3
+                    Coordinate vertice3 = new(current.X + deltaY, current.Y + deltaX);
+
+                    //  Calculate vertice 4
+                    Coordinate vertice4 = new(current.X + deltaX + deltaY, current.Y + deltaX - deltaY);
+
+                    if(_Board?.IsInside(vertice3) == true && _Board?.IsInside(vertice4) == true) {
+                        char angle3 = _Board![vertice3.X, vertice3.Y];
+                        char angle4 = _Board![vertice4.X, vertice4.Y];
+
+                        if(angle3 == ANGLE && angle4 == ANGLE) {
+                            retValue++;
+                        }
                     }
-
                 }
-
-
             }
         }
 
