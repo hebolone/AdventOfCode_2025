@@ -5,8 +5,6 @@ internal class Day04 : Day {
     public override object Basic() {
         int result = WorkBasic();
 
-        
-        
         return result;
     }
 
@@ -18,20 +16,25 @@ internal class Day04 : Day {
 
     #region Private
 
-    protected override void Parse(List<string> input) {
-        int index = 0;
-        foreach(var row in input) {
-            foreach(var c in row) {
-
-                index++;
-            }
-        }
-    }
+    // protected override void Parse(List<string> input) {
+    //     int index = 0;
+    //     foreach(var row in input) {
+    //         foreach(var c in row) {
+    //             index++;
+    //         }
+    //     }
+    // }
 
     private const string COLORS = "roygbv";
 
     private int WorkBasic() {
         int retValue = 0;
+
+        //  Calculate all combinations
+        List<string> combinations = [];
+        foreach(var s in _Input) {
+
+        }
 
         return retValue;
     }
@@ -41,6 +44,49 @@ internal class Day04 : Day {
 
         return retValue;
     }
+
+    #endregion
+
+    #region NEW
+
+	private static void CalculateCombinations(string s, List<string> result) {
+		int firstPlaceHolder = s.IndexOf('?');
+	
+		if(firstPlaceHolder != -1) {
+			foreach(var c in "roygbv".ToCharArray()) {
+				string temp = $"{s[..firstPlaceHolder]}{c}{s[(firstPlaceHolder + 1)..]}"; 
+								
+				CalculateCombinations(temp, result);
+			}
+		} else {
+			result.Add(s);
+		}
+	}
+	
+	private static string FindMinimumPattern(string s) {
+		string minimumPattern = string.Empty;
+		
+		for(int i = 1; i < s.Length; i ++) {
+			string p = s[..i];
+			string multiplied = Repeat(p, (s.Length / i) + 1);
+			if(string.Equals(s, multiplied[..s.Length], StringComparison.Ordinal)) {
+				return p;
+			}
+		}
+		
+		return minimumPattern;
+	}
+	
+	private static string Repeat(string s, int count) {
+		if (count <= 0 || string.IsNullOrEmpty(s))
+        	return string.Empty;
+
+	    return string.Create(s.Length * count, (s, count), static (span, state) => {
+	        for (int i = 0; i < state.count; i++) {
+	            state.s.AsSpan().CopyTo(span.Slice(i * state.s.Length, state.s.Length));
+			}
+		});
+	}
 
     #endregion
 
