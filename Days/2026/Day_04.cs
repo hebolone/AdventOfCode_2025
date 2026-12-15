@@ -3,9 +3,13 @@ namespace AdventOfCode_2026.Days;
 internal class Day04 : Day {
 
     public override object Basic() {
-        int result = WorkBasic();
+        List<int> results = [];
+        foreach(var row in _Input) {
+            int result = Work(row);
+            results.Add(result);
+        }
 
-        return result;
+        return results.Sum();
     }
 
     public override object Advanced() {
@@ -56,15 +60,16 @@ internal class Day04 : Day {
 		CalculateCombinations(str, allPrograms);
 		
 		foreach(var program in allPrograms) {
-			string temp = FindMinimumPattern(program);
-			if(temp != string.Empty) {
-				int l = temp.Length;
-				if(l == 1) {
-					return 1;
-				} else if(l < minimum) {
-					minimum = l;
-				}
-			}
+			string patternFound = FindMinimumPattern(program);
+
+            int patternLength = patternFound.Length;
+            if(patternLength < minimum) {
+                minimum = patternLength;
+            }
+
+            if(minimum == 1) {
+                break;
+            }
 		}
 		
 		return minimum;
@@ -85,8 +90,6 @@ internal class Day04 : Day {
 	}
 	
 	private static string FindMinimumPattern(string s) {
-		string minimumPattern = string.Empty;
-		
 		for(int i = 1; i < s.Length; i ++) {
 			string p = s[..i];
 			string multiplied = Repeat(p, (s.Length / i) + 1);
@@ -95,7 +98,7 @@ internal class Day04 : Day {
 			}
 		}
 		
-		return minimumPattern;
+		return s;
 	}
 	
 	private static string Repeat(string s, int count) {
