@@ -49,6 +49,27 @@ internal class Day04 : Day {
 
     #region NEW
 
+    private static int Work(string str) {
+		int minimum = str.Length;
+		
+		List<string> allPrograms = [];
+		CalculateCombinations(str, allPrograms);
+		
+		foreach(var program in allPrograms) {
+			string temp = FindMinimumPattern(program);
+			if(temp != string.Empty) {
+				int l = temp.Length;
+				if(l == 1) {
+					return 1;
+				} else if(l < minimum) {
+					minimum = l;
+				}
+			}
+		}
+		
+		return minimum;
+	}
+
 	private static void CalculateCombinations(string s, List<string> result) {
 		int firstPlaceHolder = s.IndexOf('?');
 	
