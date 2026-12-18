@@ -11,5 +11,5 @@ daysBuilder
     .AddDay(4, new Day04())
     .SetTests()
     //.Solve();
-    .Solve(solveType: TSolveType.BASIC);
-    //.Solve(solveType: TSolveType.ADVANCED);
+    //.Solve(solveType: TSolveType.BASIC);
+    .Solve(solveType: TSolveType.ADVANCED);
