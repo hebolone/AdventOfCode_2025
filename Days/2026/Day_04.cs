@@ -13,7 +13,8 @@ internal class Day04 : Day {
     }
 
     public override object Advanced() {
-        int result = WorkAdvanced();
+        var program = string.Join("", _Input);
+        int result = WorkAdvanced(program);
         
         return result;
     }
@@ -43,11 +44,45 @@ internal class Day04 : Day {
         return retValue;
     }
 
-    private int WorkAdvanced() {
-        int retValue = 0;
+    private int WorkAdvanced(string program) {
+        //  Create the matrix
+        for(int c = 1; c < program.Length - 1; c ++) {
+            //  Calculate columns
+            int columns = program.Length % c == 0 ? program.Length / c : (program.Length / c) + 1;
 
-        return retValue;
+            //  Add padding characters
+            string paddedProgram = program.PadRight(columns * c, '?');
+
+            //  Create the matrix
+            Board<char> matrix = new(c, columns, () => ' ');
+
+            //  Fill it
+            foreach(var i in Enumerable.Range(0, paddedProgram.Length)) {
+                matrix.SetValue(i, paddedProgram[i]);
+            }
+
+            //  Calculate the minimum pattern for each column
+            bool allColumnsAreValid = true;
+            for(int column = 0; column < matrix.X; column ++) {
+                var columnString = string.Join("", matrix.GetColumn(column));
+
+                //  It's ok if all columns has only ONE character 
+                if(!IsValidColumn(columnString)) {
+                    allColumnsAreValid = false;
+                    break;
+                }
+            }
+
+            if(allColumnsAreValid) {
+                Console.WriteLine($"All columns are valid for {c} columns.");
+                return c;
+            }
+        }
+
+        return -1;
     }
+
+    private static bool IsValidColumn(string column) => column.Replace("?", "").Distinct().Count() < 2;
 
     #endregion
 
