@@ -1,9 +1,12 @@
+using System.Runtime.CompilerServices;
+
 namespace AdventOfCode_2026.Days;
 
 internal class Day05 : Day {
 
     public override object Basic() {
-        return WorkBasic([ "9", "*9", "8->7", "/2", "oct", "bksp" ]);
+        return WorkBasic([ "7", "*2" ]);
+//        return Execution([ "9", "*9", "/2", "1->9", "oct", "bksp" ]);
 //        return WorkBasic(_Program);
     }
 
@@ -15,7 +18,7 @@ internal class Day05 : Day {
 
     protected override void Parse(List<string> input) {
         foreach(Match match in regex.Matches(input.First())) {
-            _Program.Add(match.Groups[1].Value);
+            _AvailableInstructions.Add(match.Groups[1].Value);
         }
     }
 
@@ -31,9 +34,52 @@ internal class Day05 : Day {
     private static readonly Regex reg_Oct = new(@"^oct$", RegexOptions.Compiled);
     private static readonly Regex reg_Bksp = new(@"^bksp$", RegexOptions.Compiled);
 
-    private List<string> _Program = [];
+    private List<string> _AvailableInstructions = [];
 
-    private int WorkBasic(List<string> program) {
+    private int WorkBasic(List<string> availableInstr) {
+        List<int> results = [];
+
+        //  Calculate all combinations
+        foreach(var program in Generate(availableInstr, 1, 2)) {
+            Console.WriteLine();
+        }
+
+        return results.Distinct().Sum();
+    }
+
+    private static IEnumerable<string> Generate(
+        IReadOnlyList<string> instructions,
+        int minLength = 1,
+        int maxLength = 3
+    ) {
+        List<List<string>> programs = [];
+        for(int length = minLength; length < maxLength; length++) {
+            List<string> buffer = [];
+            foreach(string combo in GenerateFixedLength(instructions, buffer, 0)) {
+                yield return combo;
+            }
+        }
+    }
+
+    private static IEnumerable<string> GenerateFixedLength(
+        IReadOnlyList<string> instructions,
+        List<string> buffer,
+        int depth
+    ) {
+        if(depth == buffer.Count) {
+            yield return [ buffer ]; 
+            yield break;
+        }
+
+        for(int i = 0; i < instructions.Count; i ++) {
+            buffer.Add(instructions[i]);
+            foreach(string combo in GenerateFixedLength(instructions, buffer, depth + 1)) {
+                yield return combo;
+            }
+        }
+    }
+
+    private static int Execution(List<string> program) {
         int display = 0;
         int accumulator = 0;
 
@@ -54,7 +100,7 @@ internal class Day05 : Day {
                 );
             }
             if(reg_Oct.IsMatch(instruction)) {
-                display = Oct(display); // Convert.ToInt32(display.ToString(), 8);
+                display = Oct(display);
             }
             if(reg_Bksp.IsMatch(instruction)) {
                 display = Bksp(display);
