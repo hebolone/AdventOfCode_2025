@@ -21,15 +21,6 @@ internal class Day04 : Day {
 
     #region Private
 
-    // protected override void Parse(List<string> input) {
-    //     int index = 0;
-    //     foreach(var row in input) {
-    //         foreach(var c in row) {
-    //             index++;
-    //         }
-    //     }
-    // }
-
     private const string COLORS = "roygbv";
 
     private int WorkBasic() {
@@ -74,7 +65,6 @@ internal class Day04 : Day {
             }
 
             if(allColumnsAreValid) {
-                Console.WriteLine($"All columns are valid for {c} columns.");
                 return c;
             }
         }
