@@ -101,7 +101,16 @@ internal class Board<T> : IEnumerable<T> {
     public int ConvertCoordinatesToIndex(Coordinate coordinate) => coordinate.X + coordinate.Y * _X;
 
     public bool IsOutside(Coordinate coordinate) => coordinate.X < 0 || coordinate.Y < 0 || coordinate.X > _X - 1 || coordinate.Y > _Y - 1;
+    
     public bool IsInside(Coordinate coordinate) => !IsOutside(coordinate);
+
+    public List<T> GetColumn(int x) {
+        List<T> retValue = [];
+        for(int y = 0; y < _Y; y ++) {
+            retValue.Add(this[x, y]);
+        }
+        return retValue;
+    }
 
     #endregion
 
