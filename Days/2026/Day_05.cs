@@ -36,11 +36,27 @@ internal class Day05 : Day {
 
     private List<string> _AvailableInstructions = [];
 
-    private int WorkBasic(List<string> availableInstr) {
+    private class Program {
+        private List<string> _Instructions = [];
+
+        public void AddInstruction(string instruction) {
+            _Instructions.Add(instruction);
+        }
+
+        public override string ToString() {
+            StringBuilder sb = new();
+            foreach(var instruction in _Instructions) {
+                sb.Append($"{instruction},");
+            }
+            return sb.ToString();
+        }
+    }
+
+    private static int WorkBasic(List<string> availableInstr) {
         List<int> results = [];
 
         //  Calculate all combinations
-        foreach(var program in Generate(availableInstr, 1, 2)) {
+        foreach(var program in Generate(availableInstr, 1, 2, new())) {
             Console.WriteLine();
         }
 
@@ -50,11 +66,12 @@ internal class Day05 : Day {
     private static IEnumerable<string> Generate(
         IReadOnlyList<string> instructions,
         int minLength = 1,
-        int maxLength = 3
+        int maxLength = 3,
+        Program program
     ) {
-        List<List<string>> programs = [];
+        List<Program> programs = [];
         for(int length = minLength; length < maxLength; length++) {
-            List<string> buffer = [];
+            Program program = new();
             foreach(string combo in GenerateFixedLength(instructions, buffer, 0)) {
                 yield return combo;
             }
