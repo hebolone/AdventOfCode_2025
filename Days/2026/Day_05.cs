@@ -5,9 +5,11 @@ namespace AdventOfCode_2026.Days;
 internal class Day05 : Day {
 
     public override object Basic() {
-        return WorkBasic([ "7", "*2" ]);
+//        return WorkBasic([ "7", "*2" ]);
 //        return Execution([ "9", "*9", "/2", "1->9", "oct", "bksp" ]);
 //        return WorkBasic(_Program);
+//        return WorkBasic([ "9", "*9", "/2", "1->9", "oct", "bksp" ]);
+        return WorkBasic(_AvailableInstructions);
     }
 
     public override object Advanced() {
@@ -36,48 +38,80 @@ internal class Day05 : Day {
 
     private List<string> _AvailableInstructions = [];
 
+    private record SingleProgram(List<string> Instructions) {
+        public override string ToString() {
+            StringBuilder sb = new();
+            foreach(var instruction in Instructions) {
+                sb.Append($"[{instruction}]");
+            }
+            return sb.ToString();
+        }
+    }
+
     private int WorkBasic(List<string> availableInstr) {
         List<int> results = [];
 
         //  Calculate all combinations
-        foreach(var program in Generate(availableInstr, 1, 2)) {
-            Console.WriteLine();
+        foreach(var program in CombineUpToDepth(availableInstr, 1, 3)) {
+            SingleProgram singleProgram = new(program);
+            //  Execution of this program
+            var result = Execution(program);
+            if(!results.Contains(result)) {
+                results.Add(result);
+            }
+
+            //Console.WriteLine($"{singleProgram} = {result}");
         }
 
         return results.Distinct().Sum();
     }
 
-    private static IEnumerable<string> Generate(
+    private static IEnumerable<List<string>> CombineUpToDepth(
         IReadOnlyList<string> instructions,
-        int minLength = 1,
-        int maxLength = 3
+        int minDepth = 1,
+        int maxDepth = 3
     ) {
-        List<List<string>> programs = [];
-        for(int length = minLength; length < maxLength; length++) {
-            List<string> buffer = [];
-            foreach(string combo in GenerateFixedLength(instructions, buffer, 0)) {
-                yield return combo;
-            }
-        }
-    }
-
-    private static IEnumerable<string> GenerateFixedLength(
-        IReadOnlyList<string> instructions,
-        List<string> buffer,
-        int depth
-    ) {
-        if(depth == buffer.Count) {
-            yield return [ buffer ]; 
+        if(instructions is null || instructions.Count == 0 || minDepth <= 0 || maxDepth < minDepth) {
             yield break;
         }
 
-        for(int i = 0; i < instructions.Count; i ++) {
-            buffer.Add(instructions[i]);
-            foreach(string combo in GenerateFixedLength(instructions, buffer, depth + 1)) {
+        for(int depth = minDepth; depth <= maxDepth; depth ++) {
+            foreach(var combo in CombineExactDepth(instructions, depth)) {
                 yield return combo;
             }
         }
     }
+
+    private static IEnumerable<List<string>> CombineExactDepth(IReadOnlyList<string> instructions, int depth) {
+        if (instructions is null || instructions.Count == 0 || depth <= 0)
+            yield break;
+
+        var buffer = new string[depth];
+        foreach (var combo in CombineRecursive(instructions, buffer, 0))
+            yield return combo;
+    }
+
+    private static IEnumerable<List<string>> CombineRecursive(
+        IReadOnlyList<string> instructions, 
+        string[] buffer, 
+        int index
+    ) {
+        if(index == buffer.Length) {
+            yield return new List<string>(buffer);
+            yield break;
+        }
+
+        for (int i = 0; i < instructions.Count; i++) {
+            buffer[index] = instructions[i];
+            foreach (var combo in CombineRecursive(instructions, buffer, index + 1)) {
+                yield return combo;
+            }
+        }
+    }
+
+    #endregion
+
+    #region Instructions
 
     private static int Execution(List<string> program) {
         int display = 0;
