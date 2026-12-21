@@ -53,7 +53,6 @@ internal class Day05 : Day {
 
         //  Calculate all combinations
         foreach(var program in CombineUpToDepth(availableInstructions, 1, 3)) {
-            SingleProgram singleProgram = new(program);
             var result = Execution(program);
             if(!results.Contains(result)) {
                 results.Add(result);
@@ -67,11 +66,11 @@ internal class Day05 : Day {
         List<int> results = [];
 
         //  Calculate all combinations
-        foreach(var program in CombineUpToDepth(availableInstructions, 1, availableInstructions.Count)) {
-            SingleProgram singleProgram = new(program);
-            //  Execution of this program
+        foreach(var program in CombineUpToDepth(availableInstructions, 1, 10)) {
             var result = Execution(program);
-            results.Add(result);
+            if(!results.Contains(result)) {
+                results.Add(result);
+            }
         }
 
         return results.Distinct().Sum();
@@ -126,14 +125,21 @@ internal class Day05 : Day {
 
     private static int Execution(List<string> program) {
         int display = 0;
-        int accumulator = 0;
 
         foreach(var instruction in program) {
             if (reg_Append.IsMatch(instruction)) {
-                display = Append(display, int.Parse(reg_Append.Match(instruction).Groups["operand"].Value));
+                var result = Append(display, int.Parse(reg_Append.Match(instruction).Groups["operand"].Value));
+                if(_FourDigitsLimit && result > FOURDIGITSLIMIT) {
+                    continue;
+                }
+                display = result;
             }
             if (reg_Multiply.IsMatch(instruction)) {
-                display = Multiply(display, int.Parse(reg_Multiply.Match(instruction).Groups["operand"].Value));
+                var result = Multiply(display, int.Parse(reg_Multiply.Match(instruction).Groups["operand"].Value));
+                if(_FourDigitsLimit && result > FOURDIGITSLIMIT) {
+                    continue;
+                }
+                display = result;
             }
             if(reg_Divide.IsMatch(instruction)) {
                 display = Divide(display, int.Parse(reg_Divide.Match(instruction).Groups["operand"].Value));
@@ -145,37 +151,26 @@ internal class Day05 : Day {
                 );
             }
             if(reg_Oct.IsMatch(instruction)) {
-                display = Oct(display);
+                var result = Oct(display);
+                if(_FourDigitsLimit && result > FOURDIGITSLIMIT) {
+                    continue;
+                }
+                display = result;
             }
             if(reg_Bksp.IsMatch(instruction)) {
                 display = Bksp(display);
             }
-            
-            accumulator += display;
         }
 
         return display;
     }
 
     private static int Append(int accumulator, int input) {
-        if(_FourDigitsLimit) {
-            var result = int.Parse($"{accumulator}{input}");
-            if(result > FOURDIGITSLIMIT) {
-                result = accumulator;
-            }
-            return accumulator == 0 ? input : result;
-        }
-        return accumulator == 0 ? input : int.Parse($"{accumulator}{input}");
+        var result = int.Parse($"{accumulator}{input}");
+        return accumulator == 0 ? input : result;
     }
 
     private static int Multiply(int accumulator, int input) {
-        if(_FourDigitsLimit) {
-            var result = accumulator * input;
-            if(result > FOURDIGITSLIMIT) {
-                result = accumulator;
-            }
-            return result;
-        }
         return accumulator * input;
     }
 
@@ -209,12 +204,6 @@ internal class Day05 : Day {
         if (isNegative)
             buffer[--index] = '-';
 
-        if(_FourDigitsLimit) {
-            var result = int.Parse(buffer[index..]);
-            if(result > FOURDIGITSLIMIT) {
-                return accumulator;
-            }
-        }
         return int.Parse(buffer[index..]);
     }
 
