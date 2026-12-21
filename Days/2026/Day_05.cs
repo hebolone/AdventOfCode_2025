@@ -5,10 +5,6 @@ namespace AdventOfCode_2026.Days;
 internal class Day05 : Day {
 
     public override object Basic() {
-//        return WorkBasic([ "7", "*2" ]);
-//        return Execution([ "9", "*9", "/2", "1->9", "oct", "bksp" ]);
-//        return WorkBasic(_Program);
-//        return WorkBasic([ "9", "*9", "/2", "1->9", "oct", "bksp" ]);
         return WorkBasic(_AvailableInstructions);
     }
 
@@ -48,7 +44,23 @@ internal class Day05 : Day {
         }
     }
 
-    private int WorkBasic(List<string> availableInstr) {
+    private class Program {
+        private List<string> _Instructions = [];
+
+        public void AddInstruction(string instruction) {
+            _Instructions.Add(instruction);
+        }
+
+        public override string ToString() {
+            StringBuilder sb = new();
+            foreach(var instruction in _Instructions) {
+                sb.Append($"{instruction},");
+            }
+            return sb.ToString();
+        }
+    }
+
+    private static int WorkBasic(List<string> availableInstr) {
         List<int> results = [];
 
         //  Calculate all combinations

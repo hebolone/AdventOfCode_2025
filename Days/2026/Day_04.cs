@@ -5,7 +5,7 @@ internal class Day04 : Day {
     public override object Basic() {
         List<int> results = [];
         foreach(var row in _Input) {
-            int result = Work(row);
+            int result = WorkBasic(row);
             results.Add(result);
         }
 
@@ -14,26 +14,13 @@ internal class Day04 : Day {
 
     public override object Advanced() {
         var program = string.Join("", _Input);
-        int result = WorkAdvanced(program);
-        
-        return result;
+        return WorkAdvanced(program);
     }
 
     #region Private
 
     private const string COLORS = "roygbv";
-
-    private int WorkBasic() {
-        int retValue = 0;
-
-        //  Calculate all combinations
-        List<string> combinations = [];
-        foreach(var s in _Input) {
-
-        }
-
-        return retValue;
-    }
+	private const char UNDEFINED_PLACEHOLDER = '?';
 
     private int WorkAdvanced(string program) {
         //  Create the matrix
@@ -72,13 +59,9 @@ internal class Day04 : Day {
         return -1;
     }
 
-    private static bool IsValidColumn(string column) => column.Replace("?", "").Distinct().Count() < 2;
+    private static bool IsValidColumn(string column) => column.Replace(UNDEFINED_PLACEHOLDER.ToString(), "").Distinct().Count() < 2;
 
-    #endregion
-
-    #region NEW
-
-    private static int Work(string str) {
+    private static int WorkBasic(string str) {
 		int minimum = str.Length;
 		
 		List<string> allPrograms = [];
@@ -101,10 +84,10 @@ internal class Day04 : Day {
 	}
 
 	private static void CalculateCombinations(string s, List<string> result) {
-		int firstPlaceHolder = s.IndexOf('?');
+		int firstPlaceHolder = s.IndexOf(UNDEFINED_PLACEHOLDER);
 	
 		if(firstPlaceHolder != -1) {
-			foreach(var c in "roygbv".ToCharArray()) {
+			foreach(var c in COLORS.ToCharArray()) {
 				string temp = $"{s[..firstPlaceHolder]}{c}{s[(firstPlaceHolder + 1)..]}"; 
 								
 				CalculateCombinations(temp, result);
