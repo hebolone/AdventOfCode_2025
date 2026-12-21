@@ -9,7 +9,8 @@ internal class Day05 : Day {
     }
 
     public override object Advanced() {
-        return -1;
+        _FourDigitsLimit = true;
+        return WorkAdvanced(_AvailableInstructions);
     }
 
     #region Private
@@ -44,35 +45,33 @@ internal class Day05 : Day {
         }
     }
 
-    private class Program {
-        private List<string> _Instructions = [];
+    private static bool _FourDigitsLimit = false;
+    private const int FOURDIGITSLIMIT = 9999;
 
-        public void AddInstruction(string instruction) {
-            _Instructions.Add(instruction);
-        }
-
-        public override string ToString() {
-            StringBuilder sb = new();
-            foreach(var instruction in _Instructions) {
-                sb.Append($"{instruction},");
-            }
-            return sb.ToString();
-        }
-    }
-
-    private static int WorkBasic(List<string> availableInstr) {
+    private static int WorkBasic(List<string> availableInstructions) {
         List<int> results = [];
 
         //  Calculate all combinations
-        foreach(var program in CombineUpToDepth(availableInstr, 1, 3)) {
+        foreach(var program in CombineUpToDepth(availableInstructions, 1, 3)) {
             SingleProgram singleProgram = new(program);
-            //  Execution of this program
             var result = Execution(program);
             if(!results.Contains(result)) {
                 results.Add(result);
             }
+        }
 
-            //Console.WriteLine($"{singleProgram} = {result}");
+        return results.Distinct().Sum();
+    }
+
+    private static int WorkAdvanced(List<string> availableInstructions) {
+        List<int> results = [];
+
+        //  Calculate all combinations
+        foreach(var program in CombineUpToDepth(availableInstructions, 1, availableInstructions.Count)) {
+            SingleProgram singleProgram = new(program);
+            //  Execution of this program
+            var result = Execution(program);
+            results.Add(result);
         }
 
         return results.Distinct().Sum();
@@ -159,10 +158,24 @@ internal class Day05 : Day {
     }
 
     private static int Append(int accumulator, int input) {
+        if(_FourDigitsLimit) {
+            var result = int.Parse($"{accumulator}{input}");
+            if(result > FOURDIGITSLIMIT) {
+                result = accumulator;
+            }
+            return accumulator == 0 ? input : result;
+        }
         return accumulator == 0 ? input : int.Parse($"{accumulator}{input}");
     }
 
     private static int Multiply(int accumulator, int input) {
+        if(_FourDigitsLimit) {
+            var result = accumulator * input;
+            if(result > FOURDIGITSLIMIT) {
+                result = accumulator;
+            }
+            return result;
+        }
         return accumulator * input;
     }
 
@@ -196,6 +209,12 @@ internal class Day05 : Day {
         if (isNegative)
             buffer[--index] = '-';
 
+        if(_FourDigitsLimit) {
+            var result = int.Parse(buffer[index..]);
+            if(result > FOURDIGITSLIMIT) {
+                return accumulator;
+            }
+        }
         return int.Parse(buffer[index..]);
     }
 
