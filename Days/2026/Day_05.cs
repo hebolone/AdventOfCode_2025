@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Microsoft.VisualBasic.FileIO;
 
 namespace AdventOfCode_2026.Days;
 
@@ -63,17 +64,19 @@ internal class Day05 : Day {
     }
 
     private static int WorkAdvanced(List<string> availableInstructions) {
-        List<int> results = [];
+        HashSet<int> numbers = [];
 
-        //  Calculate all combinations
-        foreach(var program in CombineUpToDepth(availableInstructions, 1, 10)) {
-            var result = Execution(program);
-            if(!results.Contains(result)) {
-                results.Add(result);
-            }
+        RecursiveWork(0, availableInstructions, numbers);
+
+        return numbers.Distinct().Sum();
+    }
+
+    private static void RecursiveWork(int current, List<string> availableInstructions, HashSet<int> numbers) {
+        foreach (string instruction in availableInstructions) {
+            int result = Execution([ instruction ], current);
+            if (numbers.Add(result))
+                RecursiveWork(result, availableInstructions, numbers);
         }
-
-        return results.Distinct().Sum();
     }
 
     private static IEnumerable<List<string>> CombineUpToDepth(
@@ -123,43 +126,31 @@ internal class Day05 : Day {
 
     #region Instructions
 
-    private static int Execution(List<string> program) {
-        int display = 0;
-
+    private static int Execution(List<string> program, int display = 0) {
         foreach(var instruction in program) {
+            int result = 0;
             if (reg_Append.IsMatch(instruction)) {
-                var result = Append(display, int.Parse(reg_Append.Match(instruction).Groups["operand"].Value));
-                if(_FourDigitsLimit && result > FOURDIGITSLIMIT) {
-                    continue;
-                }
-                display = result;
-            }
-            if (reg_Multiply.IsMatch(instruction)) {
-                var result = Multiply(display, int.Parse(reg_Multiply.Match(instruction).Groups["operand"].Value));
-                if(_FourDigitsLimit && result > FOURDIGITSLIMIT) {
-                    continue;
-                }
-                display = result;
-            }
-            if(reg_Divide.IsMatch(instruction)) {
-                display = Divide(display, int.Parse(reg_Divide.Match(instruction).Groups["operand"].Value));
-            }
-            if(reg_Replace.IsMatch(instruction)) {
-                display = Replace(display, 
+                result = Append(display, int.Parse(reg_Append.Match(instruction).Groups["operand"].Value));
+            } else if(reg_Multiply.IsMatch(instruction)) {
+                result = Multiply(display, int.Parse(reg_Multiply.Match(instruction).Groups["operand"].Value));
+            } else if(reg_Divide.IsMatch(instruction)) {
+                result = Divide(display, int.Parse(reg_Divide.Match(instruction).Groups["operand"].Value));
+            } else if(reg_Replace.IsMatch(instruction)) {
+                result = Replace(display, 
                     int.Parse(reg_Replace.Match(instruction).Groups["operand1"].Value), 
                     int.Parse(reg_Replace.Match(instruction).Groups["operand2"].Value)
                 );
+            } else if(reg_Oct.IsMatch(instruction)) {
+                result = Oct(display);
+            } else if(reg_Bksp.IsMatch(instruction)) {
+                result = Bksp(display);
             }
-            if(reg_Oct.IsMatch(instruction)) {
-                var result = Oct(display);
-                if(_FourDigitsLimit && result > FOURDIGITSLIMIT) {
-                    continue;
-                }
-                display = result;
+
+            if(_FourDigitsLimit && result > FOURDIGITSLIMIT) {
+                continue;
             }
-            if(reg_Bksp.IsMatch(instruction)) {
-                display = Bksp(display);
-            }
+            
+            display = result;
         }
 
         return display;
