@@ -1,6 +1,3 @@
-using System.Runtime.CompilerServices;
-using Microsoft.VisualBasic.FileIO;
-
 namespace AdventOfCode_2026.Days;
 
 internal class Day05 : Day {
@@ -21,10 +18,6 @@ internal class Day05 : Day {
             _AvailableInstructions.Add(match.Groups[1].Value);
         }
     }
-
-    #endregion
-
-    #region Basic
 
     private static readonly Regex regex = new(@"\[([^\]]+)\]", RegexOptions.Compiled);
     private static readonly Regex reg_Append = new(@"^(?<operand>\d+)$", RegexOptions.Compiled); 
